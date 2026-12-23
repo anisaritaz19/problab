@@ -161,13 +161,18 @@ Jawab dalam bahasa Indonesia yang sederhana dengan urutan:
 4. Jawaban dan pembahasan (paling akhir)
 Untuk rumus gunakan $...$."""
 
+    import time
+
     client = genai.Client(api_key=api_key)
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt
-        )
-        return response.text
-    except Exception as e:
-        raise RuntimeError(f"Gemini gagal: {e}")
+    for percobaan in range(3):
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=prompt
+            )
+            return response.text
+        except Exception as e:
+            if "503" not in str(e) or percobaan == 2:
+                raise RuntimeError(f"Gemini gagal: {e}")
+            time.sleep(3)
