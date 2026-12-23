@@ -150,22 +150,24 @@ Jawab dalam bahasa Indonesia yang sederhana dengan urutan:
 3. Satu soal studi kasus
 4. Jawaban dan pembahasan (paling akhir)
 Untuk rumus gunakan $...$."""
+def tanya_gemini(api_key, nama, q, x):
+    data = ringkasan(nama, q, x)
+
+    prompt = f"""Distribusi {nama}, parameter {q}, x = {x}, hasil {data}.
+Jawab dalam bahasa Indonesia yang sederhana dengan urutan:
+1. Interpretasi hasil
+2. Rangkuman distribusi
+3. Satu soal studi kasus
+4. Jawaban dan pembahasan (paling akhir)
+Untuk rumus gunakan $...$."""
+
     client = genai.Client(api_key=api_key)
 
-    models = [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash"
-    ]
-
-    for model in models:
-        try:
-            response = client.models.generate_content(
-                model=model,
-                contents=prompt
-            )
-            return response.text
-        except Exception as e:
-            error = e
-
-    raise RuntimeError(f"Semua model Gemini gagal: {error}")
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=prompt
+        )
+        return response.text
+    except Exception as e:
+        raise RuntimeError(f"Gemini gagal: {e}")
